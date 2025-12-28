@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Open Posisi Crypto</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero__overlay">
+    <nav class="topbar">
+      <img class="brand__logo" src="OpenPosisiWebsite/LOGOCHANNEL1.png" alt="Open Posisi Crypto" />
+      <a class="btn btn--ghost" href="#paket">Lihat Paket</a>
+    </nav>
+
+    <div class="hero__content">
+      <h1>OPEN POSISI CRYPTO</h1>
+      <p>VIP Signal Crypto • Futures & Spot • Scalping & Swing</p>
+
+      <div class="cta">
+        <a class="btn btn--primary" href="#paket">Pilih Paket & Bayar</a>
+        <a class="btn btn--secondary" href="https://t.me/givenchicrypto" target="_blank" rel="noopener noreferrer">Chat Admin</a>
+      </div>
+
+      <p class="mini-note">
+        Disclaimer: Trading berisiko dan tidak ada jaminan profit. Gunakan manajemen risiko.
+      </p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="section" id="fitur">
+    <div class="card">
+      <h2>Yang didapat</h2>
+      <ul class="list">
+        <li>Update sinyal harian + area entry.</li>
+        <li>Trading plan: Entry, TP, SL.</li>
+        <li>Money management dan panduan risk.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="paket">
+    <div class="card">
+      <h2>Checkout (Transfer Bank)</h2>
+      <p>Pilih paket → pilih bank → transfer sesuai nominal unik → isi data member → kirim bukti + data via Telegram.</p>
+
+      <div class="grid">
+        <article class="pricebox">
+          <h3>2 Bulan</h3>
+          <p class="price">Rp 220K</p>
+          <button class="btn btn--primary" type="button" onclick="openCheckout('2 Bulan', 220000)">Pilih Paket</button>
+        </article>
+
+        <article class="pricebox">
+          <h3>4 Bulan</h3>
+          <p class="price">Rp 500K</p>
+          <button class="btn btn--primary" type="button" onclick="openCheckout('4 Bulan', 500000)">Pilih Paket</button>
+        </article>
+
+        <article class="pricebox">
+          <h3>6 Bulan</h3>
+          <p class="price">Rp 1100K</p>
+          <button class="btn btn--primary" type="button" onclick="openCheckout('6 Bulan', 1100000)">Pilih Paket</button>
+        </article>
+      </div>
+
+      <div id="checkoutBox" class="checkout" style="display:none;">
+        <h3>Detail pembayaran</h3>
+
+        <p><b>Paket:</b> <span id="pkg"></span></p>
+        <p><b>Kode Pesanan:</b> <span id="orderCode"></span></p>
+        <p><b>Kode unik:</b> <span id="uniq"></span> (3 digit)</p>
+        <p><b>Nominal transfer:</b> Rp <span id="payAmount"></span></p>
+
+        <hr class="hr">
+
+        <label class="mini-note"><b>Pilih bank tujuan:</b></label><br>
+        <select id="bankSelect" class="select">
+          <option value="BCA">BCA</option>
+          <option value="SEABANK">SEABANK</option>
+        </select>
+
+        <div style="margin-top:10px;">
+          <p><b>Bank:</b> <span id="bankName"></span></p>
+          <p><b>No. Rek:</b> <span id="bankAcc"></span></p>
+          <p><b>A/N:</b> <span id="bankHolder"></span></p>
+        </div>
+
+        <div class="copyrow">
+          <button class="btn btn--ghost" type="button" onclick="copyAcc()">Salin No Rek</button>
+          <button class="btn btn--ghost" type="button" onclick="copyAmount()">Salin Nominal</button>
+          <span id="copyStatus" class="copyStatus" aria-live="polite"></span>
+        </div>
+
+        <p class="mini-note">
+          Setelah transfer, klik tombol kirim di bawah. Di Telegram, Anda tinggal attach foto/screenshot bukti lalu kirim.
+        </p>
+
+        <label class="mini-note">Pilih file bukti (opsional, hanya untuk memudahkan Anda menemukan file di HP):</label><br>
+        <input id="proof" type="file" accept="image/*" />
+
+        <hr class="hr" style="margin:18px 0;">
+
+        <h3>Data member (wajib)</h3>
+        <p class="mini-note">Agar admin mudah catat masa aktif walau username berubah.</p>
+
+        <div class="form">
+          <label class="form__label"><b>Nama Telegram sekarang</b></label>
+          <input id="fNama" class="input" type="text" placeholder="Contoh: Gwanzi" />
+
+          <label class="form__label"><b>Link profil Telegram</b></label>
+          <input id="fProfil" class="input" type="text" placeholder="Contoh: https://t.me/username" />
+
+          <label class="form__label"><b>Tanggal mulai</b></label>
+          <input id="fMulai" class="input" type="date" />
+        </div>
+
+        <div class="cta" style="margin-top:12px;">
+          <button id="sendAllBtn" class="btn btn--primary" type="button" onclick="sendAllToTelegram()">Kirim Bukti + Data Member</button>
+          <a class="btn btn--ghost" href="#fitur">Lihat Fitur</a>
+        </div>
+
+        <p class="mini-note">
+          Disclaimer: Trading berisiko dan tidak ada jaminan profit. Gunakan manajemen risiko.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const TELEGRAM_USERNAME = "givenchicrypto";
+
+  const BANKS = {
+    BCA: { name: "BCA", acc: "2380853321", holder: "Gwanzi Budiman" },
+    SEABANK: { name: "SEABANK", acc: "901021117690", holder: "Gwanzi Budiman" }
+  };
+
+  function rupiah(n){ return new Intl.NumberFormat('id-ID').format(Number(n)); }
+  function makeOrderCode(){
+    const d = new Date();
+    const y = String(d.getFullYear()).slice(-2);
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    const rand = Math.random().toString(36).slice(2,6).toUpperCase();
+    return `OPC-${y}${m}${day}-${rand}`;
+  }
+  function makeUnique3(){ return String(Math.floor(Math.random()*999)+1).padStart(3,'0'); }
+
+  let state = { pkg:"", baseAmount:0, uniq:"000", orderCode:"", bankKey:"BCA" };
+
+  function todayYYYYMMDD(){
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const dd = String(d.getDate()).padStart(2,'0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function ensureStartDateFilled(){
+    const el = document.getElementById("fMulai");
+    if(!el) return;
+    if(!el.value) el.value = todayYYYYMMDD();
+  }
+
+  function refreshCheckoutUI(){
+    const bank = BANKS[state.bankKey];
+    const total = Number(state.baseAmount) + Number(state.uniq);
+
+    document.getElementById("pkg").textContent = state.pkg;
+    document.getElementById("orderCode").textContent = state.orderCode;
+    document.getElementById("uniq").textContent = state.uniq;
+    document.getElementById("payAmount").textContent = rupiah(total);
+
+    document.getElementById("bankName").textContent = bank.name;
+    document.getElementById("bankAcc").textContent = bank.acc;
+    document.getElementById("bankHolder").textContent = bank.holder;
+  }
+
+  window.openCheckout = function(pkg, baseAmount){
+    state.pkg = pkg;
+    state.baseAmount = baseAmount;
+    state.uniq = makeUnique3();
+    state.orderCode = makeOrderCode();
+    state.bankKey = document.getElementById("bankSelect").value || "BCA";
+
+    document.getElementById("checkoutBox").style.display = "block";
+    document.getElementById("bankSelect").value = state.bankKey;
+
+    refreshCheckoutUI();
+    ensureStartDateFilled();
+
+    document.getElementById("checkoutBox").scrollIntoView({behavior:"smooth", block:"start"});
+  };
+
+  document.addEventListener("change", (e) => {
+    if(e.target && e.target.id === "bankSelect"){
+      state.bankKey = e.target.value;
+      refreshCheckoutUI();
+    }
+  });
+
+  async function copyText(text){
+    const status = document.getElementById("copyStatus");
+    try{
+      if(navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+      }else{
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly","");
+        ta.style.position="fixed";
+        ta.style.top="-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      status.textContent = "Tersalin.";
+      setTimeout(()=> status.textContent="", 1800);
+    }catch(_){
+      status.textContent = "Gagal menyalin. Salin manual ya.";
+      setTimeout(()=> status.textContent="", 2200);
+    }
+  }
+
+  window.copyAcc = function(){
+    const bank = BANKS[state.bankKey];
+    copyText(bank.acc);
+  };
+
+  window.copyAmount = function(){
+    const total = Number(state.baseAmount) + Number(state.uniq);
+    copyText(String(total));
+  };
+
+  window.sendAllToTelegram = function(){
+    if(!state.pkg || !state.orderCode){
+      alert("Silakan klik 'Pilih Paket' dulu.");
+      return;
+    }
+
+    ensureStartDateFilled();
+
+    const nama = (document.getElementById("fNama").value || "").trim();
+    const profil = (document.getElementById("fProfil").value || "").trim();
+    const mulai = (document.getElementById("fMulai").value || "").trim();
+
+    if(!nama || !profil || !mulai){
+      alert("Mohon isi data member: Nama Telegram, Link profil, dan Tanggal mulai.");
+      return;
+    }
+
+    const bank = BANKS[state.bankKey];
+    const total = Number(state.baseAmount) + Number(state.uniq);
+
+    const text =
+`Halo admin @${TELEGRAM_USERNAME}, saya sudah transfer untuk VIP Open Posisi Crypto.
+
+=== DATA PEMBAYARAN ===
+Paket: ${state.pkg}
+Kode Pesanan: ${state.orderCode}
+Bank Tujuan: ${bank.name}
+Nominal: Rp ${rupiah(total)} (unik ${state.uniq})
+
+=== DATA MEMBER (WAJIB) ===
+Nama Telegram sekarang: ${nama}
+Link profil: ${profil}
+Tanggal mulai: ${mulai}
+
+Bukti transfer saya lampirkan ya (foto/screenshot).`;
+
+    const url = `https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+</script>
+
+</body>
+</html>
